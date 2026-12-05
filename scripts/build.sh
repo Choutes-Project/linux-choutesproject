@@ -31,7 +31,24 @@ cp "$ROOT"/fragments/*.myfrag .
 # Our own release number of the package.
 sed -i "s/^pkgrel=.*/pkgrel=$PKGREL/" PKGBUILD
 
-PKGDEST="$OUT" makepkg -s --noconfirm --skippgpcheck --nosign </dev/null
+# The kernel sources come from kernel.org; when kernel.org refuses the download, from its mirrors of
+# the same stable tags (GitHub, then Google). Only a failed download is tried again: any other
+# failure stops the build at once.
+built=0
+for mirror in kernel.org gregkh googlesource.com; do
+  sed -i "s|^_git_mirror=.*|_git_mirror=\"$mirror\"|" "$WORK/choutes.cfg"
+  echo "== kernel sources from $mirror"
+  if PKGDEST="$OUT" makepkg -s --noconfirm --skippgpcheck --nosign </dev/null; then built=1; break; fi
+  [ -f linux-src-git/Makefile ] && break
+  echo "== the kernel sources could not be downloaded from $mirror:"
+  tail -n 25 logs/git_work.log.txt 2>/dev/null || true
+  rm -rf linux-src-git linux-kernel.git src pkg
+done
+if [ "$built" != 1 ]; then
+  for f in logs/*.txt; do [ -f "$f" ] && { echo "== $f (end)"; tail -n 60 "$f"; }; done
+  [ -d logs ] && tar -C logs -czf "$OUT/logs-$BUILD.tar.gz" .
+  exit 1
+fi
 cp kernelconfig.new "$OUT/config-$BUILD"
 cp "$WORK/choutes.cfg" "$OUT/choutes-$BUILD.cfg"
 [ -d logs ] && tar -C logs -czf "$OUT/logs-$BUILD.tar.gz" .
