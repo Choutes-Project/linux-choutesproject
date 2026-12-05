@@ -1,0 +1,5 @@
+# NVIDIA drivers built with every kernel: SERIES MODULES (open or closed)
+# 620: the current stable series, open modules (Turing, GeForce GTX 16 / RTX 20 and newer).
+620 open
+# 580: the last series for Maxwell, Pascal, and Volta (GeForce GTX 750 to GTX 10, Titan V), proprietary modules.
+580 closed

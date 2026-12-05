@@ -15,7 +15,7 @@ pacman-key --init >/dev/null
 pacman-key --populate archlinux >/dev/null
 pacman -Syyuu --noconfirm --needed archlinux-keyring >/dev/null
 pacman -S --noconfirm --needed base-devel git sudo bc cpio gettext libelf pahole perl python tar xxhash xz zstd \
-  openssl clang llvm lld rust rust-bindgen rust-src libarchive >/dev/null
+  openssl clang llvm lld rust rust-bindgen rust-src libarchive curl kmod patchelf pciutils >/dev/null
 useradd -m builder
 echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
 chown -R builder "$ROOT"

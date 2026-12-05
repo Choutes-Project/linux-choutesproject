@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds one Choutes Project kernel with linux-tkg.
+# Builds one Choutes Project kernel with linux-tkg, then its NVIDIA drivers (scripts/nvidia.sh).
 #   scripts/build.sh BUILD [OUT]
 #     BUILD  v3 or lts-v1 (a file in builds/)
 #     OUT    folder for the packages (default: out/BUILD)
@@ -36,3 +36,14 @@ cp kernelconfig.new "$OUT/config-$BUILD"
 cp "$WORK/choutes.cfg" "$OUT/choutes-$BUILD.cfg"
 [ -d logs ] && tar -C logs -czf "$OUT/logs-$BUILD.tar.gz" .
 "$ROOT/scripts/verify-config.sh" "$BUILD" "$OUT"
+
+# The NVIDIA drivers for this kernel, signed with its key (NVIDIA_BUILD=0 skips them).
+if [ "${NVIDIA_BUILD:-1}" != 0 ]; then
+  KEYDIR="$(mktemp -d)"
+  trap 'rm -rf "$KEYDIR"' EXIT
+  cp "$WORK/linux-tkg/linux-src-git/certs/signing_key.pem" "$WORK/linux-tkg/linux-src-git/certs/signing_key.x509" "$KEYDIR/"
+  chmod 600 "$KEYDIR/signing_key.pem"
+  # The kernel sources are no longer needed: room for the drivers on the build machine.
+  rm -rf "$WORK/linux-tkg/linux-src-git" "$WORK/linux-tkg/linux-kernel.git"
+  "$ROOT/scripts/nvidia.sh" "$BUILD" "$OUT" "$KEYDIR"
+fi

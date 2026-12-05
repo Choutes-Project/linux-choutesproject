@@ -19,3 +19,21 @@ CONFIG_LRU_GEN_ENABLED=y
 # BBR available and the default TCP congestion control.
 CONFIG_TCP_CONG_BBR=y
 CONFIG_DEFAULT_BBR=y
+# Secure Boot (Choutes Project 2026.12): the kernel is signed on each computer with its own Machine
+# Owner Key (shim). Its modules, and the NVIDIA modules built with it, are signed with the key of this
+# build; keys enrolled in shim (the machine keyring) are trusted too. The kernel is not locked down by
+# itself, so that nothing that works today stops working when Secure Boot is turned on.
+CONFIG_EFI_STUB=y
+CONFIG_MODULE_SIG=y
+CONFIG_MODULE_SIG_ALL=y
+CONFIG_MODULE_SIG_SHA512=y
+CONFIG_MODULE_SIG_HASH="sha512"
+# CONFIG_MODULE_SIG_FORCE is not set
+CONFIG_SYSTEM_TRUSTED_KEYRING=y
+CONFIG_SECONDARY_TRUSTED_KEYRING=y
+CONFIG_INTEGRITY_PLATFORM_KEYRING=y
+CONFIG_INTEGRITY_MACHINE_KEYRING=y
+# CONFIG_INTEGRITY_CA_MACHINE_KEYRING is not set
+CONFIG_LOAD_UEFI_KEYS=y
+CONFIG_SECURITY_LOCKDOWN_LSM=y
+CONFIG_LOCK_DOWN_KERNEL_FORCE_NONE=y

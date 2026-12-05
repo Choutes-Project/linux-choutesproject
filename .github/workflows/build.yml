@@ -3,7 +3,7 @@ name: Build kernels
 on:
   push:
     branches: [main]
-    paths: ["builds/**", "fragments/**", "scripts/**", "TKG_COMMIT", "SNAPSHOT", ".github/workflows/build.yml"]
+    paths: ["builds/**", "fragments/**", "scripts/**", "TKG_COMMIT", "SNAPSHOT", "NVIDIA_COMMIT", "NVIDIA_SERIES", ".github/workflows/build.yml"]
   workflow_dispatch:
     inputs:
       pkgrel:
@@ -48,7 +48,19 @@ jobs:
           for try in 1 2 3; do
             gh release view "$tag" >/dev/null 2>&1 && break
             gh release create "$tag" --title "Kernel build $tag" --prerelease \
-              --notes "Unsigned packages built by GitHub Actions. Choutes Project signs them before they reach the choutes repository; do not install these files by hand." && break
+              --notes "Unsigned packages built by GitHub Actions: the kernels and their NVIDIA drivers. Choutes Project signs them before they reach the choutes repository; do not install these files by hand." && break
             sleep 20
           done
-          gh release upload "$tag" --clobber *.pkg.tar.zst SHA256SUMS-* config-* choutes-*.cfg logs-*.tar.gz
+          gh release upload "$tag" --clobber *.pkg.tar.zst SHA256SUMS-* config-* choutes-*.cfg logs-*.tar.gz nvidia-*.txt
+      - name: Logs of the NVIDIA build
+        if: always()
+        run: ls out/${{ matrix.build }}/nvidia-logs 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: logs-${{ matrix.build }}
+          path: |
+            out/${{ matrix.build }}/nvidia-logs
+            out/${{ matrix.build }}/logs-*.tar.gz
+            work/*/linux-tkg/logs
+          if-no-files-found: ignore

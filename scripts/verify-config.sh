@@ -2,7 +2,8 @@
 # Fails when a built kernel is not what Choutes Project promises.
 #   scripts/verify-config.sh BUILD OUT
 # Checks the kernel configuration (EEVDF, 1000 Hz, full preemption, Clang ThinLTO, sched-ext,
-# NTsync, MGLRU, BBR) and the processor target written into the Makefile of the headers package:
+# NTsync, MGLRU, BBR, module signing and the keyrings of Secure Boot) and the processor target
+# written into the Makefile of the headers package:
 # exactly the target of the build, never "native" and never another level.
 set -uo pipefail
 BUILD="${1:?usage: verify-config.sh BUILD OUT}"
@@ -27,6 +28,17 @@ want "CONFIG_LRU_GEN=y"
 want "CONFIG_LRU_GEN_ENABLED=y"
 want "CONFIG_TCP_CONG_BBR=y"
 want "CONFIG_DEFAULT_TCP_CONG=\"bbr\""
+# Secure Boot: signed modules, the keys of shim trusted, no lockdown forced by the kernel itself.
+want "CONFIG_EFI_STUB=y"
+want "CONFIG_MODULE_SIG=y"
+want "CONFIG_MODULE_SIG_ALL=y"
+want "CONFIG_MODULE_SIG_HASH=\"sha512\""
+want "# CONFIG_MODULE_SIG_FORCE is not set"
+want "CONFIG_SECONDARY_TRUSTED_KEYRING=y"
+want "CONFIG_INTEGRITY_PLATFORM_KEYRING=y"
+want "CONFIG_INTEGRITY_MACHINE_KEYRING=y"
+want "CONFIG_LOAD_UEFI_KEYS=y"
+want "CONFIG_LOCK_DOWN_KERNEL_FORCE_NONE=y"
 grep -q "^CONFIG_SCHED_BORE=y\|^CONFIG_SCHED_ALT=y\|^CONFIG_SCHED_PDS=y\|^CONFIG_SCHED_BMQ=y" "$cfg" \
   && { echo "FAIL  another scheduler than EEVDF"; fail=1; } || echo "ok    EEVDF (no other scheduler)"
 # NR_CPUS: the default of the kernel configuration, never the cores of the build machine (at least 64).

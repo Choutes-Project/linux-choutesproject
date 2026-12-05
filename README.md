@@ -29,6 +29,28 @@ Settings are left as the kernel has them where a change would only suit one mach
 - `NR_CPUS` as the kernel configuration has it;
 - tracing and NUMA stay on.
 
+## NVIDIA drivers
+
+Every kernel build also builds the NVIDIA drivers for that kernel, with
+[nvidia-all](https://github.com/Frogging-Family/nvidia-all) by Frogging-Family (pinned in
+[`NVIDIA_COMMIT`](NVIDIA_COMMIT); the series are in [`NVIDIA_SERIES`](NVIDIA_SERIES)):
+
+| Series | Modules | Graphics cards |
+|---|---|---|
+| 620 | open | Turing and newer (GeForce GTX 16, RTX 20 and newer) |
+| 580 | proprietary | Maxwell, Pascal, and Volta (GeForce GTX 750 to GTX 10, Titan V) |
+
+The NVIDIA kernel modules are signed with the key of the kernel they are built with, like the kernel's
+own modules, and need exactly that kernel version: a kernel and its NVIDIA modules always arrive
+together. The key exists only while the build runs.
+
+## Secure Boot
+
+The kernels sign their modules ([`fragments/choutes.myfrag`](fragments/choutes.myfrag)) and trust the
+keys enrolled in shim (the machine keyring). On a computer with Secure Boot, Choutes Project signs the
+kernel image with that computer's own Machine Owner Key; the kernel does not lock itself down, so
+nothing that works without Secure Boot stops working with it.
+
 ## Build
 
 The packages are built by GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)). They are built in an Arch Linux container that uses the same fixed date of the Arch repositories as Choutes Project ([`SNAPSHOT`](SNAPSHOT)). The linux-tkg version is pinned in [`TKG_COMMIT`](TKG_COMMIT).
@@ -37,7 +59,7 @@ The packages are built by GitHub Actions ([`.github/workflows/build.yml`](.githu
 scripts/build.sh v3        # or lts-v1
 ```
 
-[`scripts/verify-config.sh`](scripts/verify-config.sh) fails the build when one of these is missing: EEVDF, 1000 Hz, full preemption, Clang ThinLTO, sched-ext, NTsync, MGLRU or BBR. It also fails when the processor target is not exactly the one of the build.
+[`scripts/verify-config.sh`](scripts/verify-config.sh) fails the build when one of these is missing: EEVDF, 1000 Hz, full preemption, Clang ThinLTO, sched-ext, NTsync, MGLRU, BBR, or the module signing and keyrings of Secure Boot. [`scripts/nvidia.sh`](scripts/nvidia.sh) fails it when an NVIDIA module is not signed. It also fails when the processor target is not exactly the one of the build.
 
 The packages in the releases of this repository are **unsigned build results**. Choutes Project signs them with its package key and publishes them in the `choutes` repository; install the kernels from there, not from these files.
 
